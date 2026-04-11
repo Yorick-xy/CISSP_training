@@ -56,7 +56,7 @@ No build step, no dependencies, no backend required.
 |-- css/
 |   `-- styles.css          # All styles (light/dark theme)
 |-- data/
-|   `-- questions.js        # Question database (300+ questions)
+|   `-- questions.js        # Question database (240 original questions, 30 per domain)
 |-- js/
 |   |-- app.js              # Main application controller
 |   |-- services/

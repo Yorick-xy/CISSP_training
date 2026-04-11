@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CISSP Exam Simulator</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header id="app-header" class="header hidden">
+            <div class="header-left">
+                <h1 class="header-title">CISSP Exam Simulator</h1>
+            </div>
+            <div class="header-center">
+                <div id="timer-display" class="timer hidden">
+                    <span class="timer-icon">&#9201;</span>
+                    <span id="timer-value">04:00:00</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <span id="progress-text" class="progress-text hidden">Q 1/150</span>
+                <button id="theme-toggle" class="btn-icon" title="Toggle dark mode">
+                    <span id="theme-icon">&#9790;</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div id="progress-bar-container" class="progress-bar-container hidden">
+            <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Screen: Welcome / Mode Selection -->
+        <main id="screen-welcome" class="screen active">
+            <div class="welcome-container">
+                <div class="welcome-hero">
+                    <h1>CISSP Exam Simulator</h1>
+                    <p class="subtitle">Professional-grade certification preparation</p>
+                </div>
+                <div class="mode-cards">
+                    <div class="mode-card" id="btn-full-exam">
+                        <div class="mode-icon">&#9878;</div>
+                        <h2>Full Exam Mode</h2>
+                        <p>Simulates the real CISSP CAT exam experience</p>
+                        <ul class="mode-details">
+                            <li>125&ndash;175 adaptive questions</li>
+                            <li>4-hour time limit</li>
+                            <li>All 8 domains</li>
+                            <li>Adaptive difficulty</li>
+                            <li>No feedback during exam</li>
+                        </ul>
+                        <span class="mode-badge">Exam Simulation</span>
+                    </div>
+                    <div class="mode-card" id="btn-domain-training">
+                        <div class="mode-icon">&#127919;</div>
+                        <h2>Domain Training</h2>
+                        <p>Focus on specific domains to strengthen weak areas</p>
+                        <ul class="mode-details">
+                            <li>Select any domain</li>
+                            <li>Configurable question count</li>
+                            <li>Choose difficulty level</li>
+                            <li>Optional timer</li>
+                            <li>Immediate feedback option</li>
+                        </ul>
+                        <span class="mode-badge training">Training Mode</span>
+                    </div>
+                </div>
+                <div class="welcome-footer">
+                    <button id="btn-view-stats" class="btn btn-outline">View Performance Stats</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Screen: Domain Training Configuration -->
+        <main id="screen-training-config" class="screen">
+            <div class="config-container">
+                <h2>Domain Training Configuration</h2>
+                <button id="btn-back-welcome" class="btn btn-text back-btn">&larr; Back to mode selection</button>
+
+                <div class="config-section">
+                    <h3>Select Domain</h3>
+                    <div class="domain-grid" id="domain-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>Number of Questions</h3>
+                    <div class="option-row">
+                        <button class="btn btn-option q-count active" data-count="10">10</button>
+                        <button class="btn btn-option q-count" data-count="25">25</button>
+                        <button class="btn btn-option q-count" data-count="50">50</button>
+                        <div class="custom-input-group">
+                            <button class="btn btn-option q-count" data-count="custom">Custom</button>
+                            <input type="number" id="custom-count" class="input-small hidden" min="5" max="100" placeholder="5-100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>Difficulty</h3>
+                    <div class="option-row">
+                        <button class="btn btn-option difficulty" data-diff="easy">Easy</button>
+                        <button class="btn btn-option difficulty" data-diff="medium">Medium</button>
+                        <button class="btn btn-option difficulty" data-diff="hard">Hard</button>
+                        <button class="btn btn-option difficulty active" data-diff="mixed">Mixed</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>Options</h3>
+                    <div class="toggle-row">
+                        <label class="toggle-label">
+                            <span>Enable Timer</span>
+                            <input type="checkbox" id="toggle-timer" class="toggle-input">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <label class="toggle-label">
+                            <span>Immediate Feedback</span>
+                            <input type="checkbox" id="toggle-feedback" class="toggle-input" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="btn-start-training" class="btn btn-primary btn-large">Start Training</button>
+            </div>
+        </main>
+
+        <!-- Screen: Exam / Questions -->
+        <main id="screen-exam" class="screen">
+            <div class="exam-container">
+                <div class="exam-main">
+                    <div class="question-header">
+                        <span id="question-domain" class="domain-badge"></span>
+                        <span id="question-difficulty" class="difficulty-badge"></span>
+                        <button id="btn-mark-review" class="btn btn-text mark-btn">&#9733; Mark for Review</button>
+                    </div>
+                    <div id="question-text" class="question-text"></div>
+                    <div id="answer-choices" class="answer-choices">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div id="feedback-panel" class="feedback-panel hidden">
+                        <div id="feedback-result" class="feedback-result"></div>
+                        <div id="feedback-explanation" class="feedback-explanation"></div>
+                    </div>
+                    <div class="exam-nav">
+                        <button id="btn-prev" class="btn btn-secondary">Previous</button>
+                        <button id="btn-next" class="btn btn-primary">Next</button>
+                        <button id="btn-submit-exam" class="btn btn-danger hidden">Submit Exam</button>
+                    </div>
+                </div>
+                <div class="exam-sidebar" id="exam-sidebar">
+                    <h3>Question Navigator</h3>
+                    <div id="question-palette" class="question-palette">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="sidebar-legend">
+                        <span class="legend-item"><span class="dot current"></span> Current</span>
+                        <span class="legend-item"><span class="dot answered"></span> Answered</span>
+                        <span class="legend-item"><span class="dot marked"></span> Marked</span>
+                        <span class="legend-item"><span class="dot unanswered"></span> Unanswered</span>
+                    </div>
+                    <button id="btn-end-exam" class="btn btn-danger btn-full">End Exam</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Screen: Results -->
+        <main id="screen-results" class="screen">
+            <div class="results-container">
+                <div class="results-header">
+                    <h2>Exam Results</h2>
+                    <div id="result-badge" class="result-badge"></div>
+                </div>
+                <div class="score-overview">
+                    <div class="score-circle-container">
+                        <svg class="score-circle" viewBox="0 0 120 120">
+                            <circle class="score-bg" cx="60" cy="60" r="54" />
+                            <circle id="score-ring" class="score-ring" cx="60" cy="60" r="54" />
+                        </svg>
+                        <div class="score-center">
+                            <span id="score-percent" class="score-percent">0%</span>
+                            <span id="score-fraction" class="score-fraction">0/0</span>
+                        </div>
+                    </div>
+                    <div class="score-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Scaled Score</span>
+                            <span id="scaled-score" class="stat-value">0 / 1000</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Time Taken</span>
+                            <span id="time-taken" class="stat-value">--:--:--</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Avg. Difficulty</span>
+                            <span id="avg-difficulty" class="stat-value">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="domain-breakdown">
+                    <h3>Domain Breakdown</h3>
+                    <div id="domain-bars" class="domain-bars">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="results-actions">
+                    <button id="btn-review-answers" class="btn btn-primary">Review Answers</button>
+                    <button id="btn-new-exam" class="btn btn-secondary">New Exam</button>
+                    <button id="btn-results-stats" class="btn btn-outline">View All Stats</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Screen: Review Answers -->
+        <main id="screen-review" class="screen">
+            <div class="review-container">
+                <div class="review-header">
+                    <h2>Answer Review</h2>
+                    <div class="review-filters">
+                        <button class="btn btn-option review-filter active" data-filter="all">All</button>
+                        <button class="btn btn-option review-filter" data-filter="incorrect">Incorrect</button>
+                        <button class="btn btn-option review-filter" data-filter="marked">Marked</button>
+                    </div>
+                    <button id="btn-back-results" class="btn btn-text">&larr; Back to Results</button>
+                </div>
+                <div id="review-list" class="review-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Screen: Stats -->
+        <main id="screen-stats" class="screen">
+            <div class="stats-container">
+                <h2>Performance Statistics</h2>
+                <button id="btn-back-home" class="btn btn-text back-btn">&larr; Back to Home</button>
+                <div id="stats-content" class="stats-content">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="stats-actions">
+                    <button id="btn-clear-stats" class="btn btn-danger">Clear All Stats</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <h3 id="modal-title">Confirm</h3>
+            <p id="modal-message">Are you sure?</p>
+            <div class="modal-actions">
+                <button id="modal-cancel" class="btn btn-secondary">Cancel</button>
+                <button id="modal-confirm" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="data/questions.js"></script>
+    <script src="js/services/storage.js"></script>
+    <script src="js/services/timer.js"></script>
+    <script src="js/services/adaptive.js"></script>
+    <script src="js/services/scoring.js"></script>
+    <script src="js/components/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
